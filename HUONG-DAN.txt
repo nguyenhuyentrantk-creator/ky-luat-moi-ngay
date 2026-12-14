@@ -1,0 +1,24 @@
+KỶ LUẬT MỖI NGÀY - BẢN ĐỘC LẬP (không cần Claude)
+
+1) ĐƯA LÊN MẠNG (miễn phí, khoảng 2 phút)
+   Cách dễ nhất: vào https://app.netlify.com/drop rồi kéo cả thư mục này vào.
+   Bạn sẽ nhận được một đường link https://....netlify.app
+   (Cách khác: GitHub Pages, Cloudflare Pages, Vercel.)
+   Lưu ý: mở file index.html trực tiếp trên máy vẫn dùng được,
+   nhưng KHÔNG cài được thành ứng dụng và không có thông báo.
+
+2) CÀI THÀNH ỨNG DỤNG
+   - Android (Chrome): mở link > menu ⋮ > "Cài đặt ứng dụng" / "Thêm vào màn hình chính".
+   - iPhone/iPad (Safari, iOS 16.4+): mở link > nút Chia sẻ > "Thêm vào MH chính".
+     Sau đó mở ứng dụng từ màn hình chính.
+   - Máy tính (Chrome/Edge): mở link > biểu tượng cài đặt ở cuối thanh địa chỉ.
+
+3) BẬT NHẮC NHỞ
+   Trong ứng dụng, kéo xuống "Nhắc nhở và dữ liệu" > "Cho phép nhắc nhở" > "Gửi thử một thông báo".
+
+GIỚI HẠN
+   - Thông báo chỉ đến khi ứng dụng đang mở hoặc còn chạy nền.
+     Đóng hẳn ứng dụng (nhất là trên iPhone) thì không có nhắc.
+   - Dữ liệu chỉ nằm trên từng thiết bị. Dùng "Sao chép bản sao lưu" và
+     "Nhập bản sao lưu" để cất giữ hoặc chuyển sang thiết bị khác.
+   - Dữ liệu ở bản này không dùng chung với bản trên Claude.
