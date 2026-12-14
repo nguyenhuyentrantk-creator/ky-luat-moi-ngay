@@ -223,6 +223,8 @@ footer{color:var(--mu);font-size:14px}
     <div class="row"><label for="r_c1">Báo khối lượng việc trong ngày lúc</label><input type="time" id="r_c1" aria-label="Lần báo thứ nhất"><input type="time" id="r_c2" aria-label="Lần báo thứ hai"></div>
     <div class="row"><label for="r_rev">Nhắc tổng kết tối lúc</label><input type="time" id="r_rev"></div>
     <button id="r_test">Gửi thử một thông báo</button>
+    <p class="sub" style="margin:22px 0 8px">Điện thoại cho ứng dụng web "ngủ" khi bạn tắt màn hình, nên muốn chắc chắn được nhắc đúng giờ, hãy đưa lịch nhắc vào ứng dụng Lịch của máy. Sửa giờ ở trên trước, rồi bấm nút dưới.</p>
+    <button id="ics" class="main" style="background:var(--pk);border-color:var(--pk);color:#fff">Thêm nhắc nhở vào Lịch điện thoại</button>
     <div id="dact2" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button id="exp">Sao chép bản sao lưu</button><button id="imp">Nhập bản sao lưu</button></div>
     <textarea id="bk" hidden placeholder="Dán bản sao lưu vào đây rồi bấm Nhập lần nữa" style="margin-top:10px"></textarea>
   </div>
@@ -388,7 +390,7 @@ const wlText=()=>{const w=workload();
 const curBlock=()=>{const hm=nowHM();let c=null;for(const b of sortedBlocks())if(b.t<=hm)c=b;return c};
 function notify(b){if(!notifyOK||!S.settings.rem.on)return;const body=String(b).slice(0,300),o={body,icon:'icon-192.png',badge:'icon-192.png',tag:'kl'+Date.now()};
   const fb=()=>{try{new Notification('Kỷ luật mỗi ngày',o)}catch(e){}};
-  if(navigator.serviceWorker?.controller)navigator.serviceWorker.ready.then(r=>r.showNotification('Kỷ luật mỗi ngày',o)).catch(fb);else fb()}
+  if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('Kỷ luật mỗi ngày',o):fb()).catch(fb);else fb()}
 let fired=null;try{fired=JSON.parse(localStorage.getItem(LS+'.f'))}catch(e){}
 let lastDay=today();
 function check(){const t=today();
@@ -404,6 +406,7 @@ function check(){const t=today();
   if(due(R.rev))fire('rev'+R.rev,'Đến giờ tổng kết tối: trả lời 3 câu hỏi và viết 3 việc cho ngày mai. '+wlText());
 }
 setInterval(check,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 
 /* standalone: browser notifications, backup */
 function updTray(){}const updT=()=>{};
@@ -422,6 +425,20 @@ $('#r_test').disabled=true;
 $('#exp').onclick=()=>{const t=JSON.stringify(S);(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>setStatus2('Đã sao chép bản sao lưu. Dán vào ghi chú hoặc gửi cho chính bạn để cất giữ.'),()=>{const k=$('#bk');k.hidden=false;k.value=t;k.select();setStatus2('Không sao chép tự động được: chọn toàn bộ chữ trong ô và sao chép.')})};
 $('#imp').onclick=()=>{const k=$('#bk');if(k.hidden||!k.value.trim()){k.hidden=false;k.value='';k.focus();setStatus2('Dán bản sao lưu vào ô rồi bấm "Nhập bản sao lưu" lần nữa.');return}
   try{const x=JSON.parse(k.value);if(!x.settings||!x.days)throw 0;S=x;fixSet();saveLocal();k.value='';k.hidden=true;renderAll();setStatus2('Đã nhập bản sao lưu.')}catch(e){setStatus2('Bản sao lưu không hợp lệ.')}};
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+$('#ics').onclick=()=>{const R=S.settings.rem,d=new Date(),ds=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`,L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ky luat moi ngay//VI','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Kỷ luật mỗi ngày'];
+  const ev=(id,t,title,desc)=>{if(!/^\d\d:\d\d$/.test(t||''))return;const hm=t.replace(':','');
+    L.push('BEGIN:VEVENT',`UID:${id}-${hm}@ky-luat-moi-ngay`,`DTSTAMP:${ds}T000000Z`,`DTSTART:${ds}T${hm}00`,'DURATION:PT15M','RRULE:FREQ=DAILY',`SUMMARY:${icsEsc(title)}`,`DESCRIPTION:${icsEsc(desc)}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(title)}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT')};
+  const link=location.href.split('#')[0];
+  ev('plan',R.plan,'Chọn 3 việc quan trọng nhất hôm nay','Mở ứng dụng Kỷ luật mỗi ngày: '+link);
+  ev('c1',R.c1,'Kiểm tra khối lượng việc','Xem còn việc nào chưa xong: '+link);
+  ev('c2',R.c2,'Kiểm tra khối lượng việc','Xem còn việc nào chưa xong: '+link);
+  ev('rev',R.rev,'Tổng kết tối và viết 3 việc cho ngày mai','Mở ứng dụng: '+link);
+  if(R.blk)for(const b of sortedBlocks())if(b.l.trim())ev('b'+b.id,b.t,b.l.trim(),'Khối thời gian trong lịch Kỷ luật mỗi ngày');
+  L.push('END:VCALENDAR');
+  const url=URL.createObjectURL(new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'})),a=document.createElement('a');
+  a.href=url;a.download='ky-luat-nhac-viec.ics';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  setStatus2('Đã tạo file lịch nhắc. Mở file vừa tải về và chọn thêm vào Lịch. Nếu đổi giờ, xoá lịch cũ trước rồi tải file mới.')};
 const setStatus2=t=>{$('#status').textContent=t};
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 perm();

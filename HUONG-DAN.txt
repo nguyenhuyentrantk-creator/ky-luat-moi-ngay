@@ -16,6 +16,11 @@ KỶ LUẬT MỖI NGÀY - BẢN ĐỘC LẬP (không cần Claude)
 3) BẬT NHẮC NHỞ
    Trong ứng dụng, kéo xuống "Nhắc nhở và dữ liệu" > "Cho phép nhắc nhở" > "Gửi thử một thông báo".
 
+4) NHẮC CHẮC CHẮN KỂ CẢ KHI ĐÃ ĐÓNG ỨNG DỤNG
+   Bấm "Thêm nhắc nhở vào Lịch điện thoại", mở file .ics vừa tải về,
+   chọn thêm vào Lịch (Google Calendar / Lịch iPhone).
+   Trên iPhone: làm bước này trong Safari, không phải trong ứng dụng đã cài.
+
 GIỚI HẠN
    - Thông báo chỉ đến khi ứng dụng đang mở hoặc còn chạy nền.
      Đóng hẳn ứng dụng (nhất là trên iPhone) thì không có nhắc.
